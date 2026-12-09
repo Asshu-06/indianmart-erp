@@ -23,6 +23,21 @@ const emptyCustomer: Omit<Customer, 'id' | 'createdAt' | 'totalSpending' | 'outs
   name: '', phone: '', email: '', address: '', city: '', segment: 'regular',
 };
 
+// Stable form helpers
+const CField = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div>
+    <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, fontWeight: 600, color: '#513B28', display: 'block', marginBottom: 5 }}>{label}</label>
+    {children}
+  </div>
+);
+const CInput = ({ value, onChange, placeholder = '' }: { value: string; onChange: (v: string) => void; placeholder?: string }) => (
+  <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+    style={{ width: '100%', padding: '8px 11px', border: '1px solid #E2DDD4', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#F8F6F1', outline: 'none', boxSizing: 'border-box' }}
+    onFocus={e => { e.currentTarget.style.borderColor = '#E5A02B'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229,160,43,0.12)'; }}
+    onBlur={e => { e.currentTarget.style.borderColor = '#E2DDD4'; e.currentTarget.style.boxShadow = 'none'; }}
+  />
+);
+
 const CustomersPage: React.FC = () => {
   const [customers, setCustomers] = useState<Customer[]>(initialCustomers);
   const [search, setSearch] = useState('');
@@ -56,20 +71,6 @@ const CustomersPage: React.FC = () => {
   };
 
   const customerSales = (id: string) => recentSales.filter(s => s.customerId === id);
-
-  const F = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div>
-      <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, fontWeight: 600, color: '#513B28', display: 'block', marginBottom: 5 }}>{label}</label>
-      {children}
-    </div>
-  );
-  const I = ({ value, onChange, placeholder = '' }: { value: string; onChange: (v: string) => void; placeholder?: string }) => (
-    <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      style={{ width: '100%', padding: '8px 11px', border: '1px solid #E9DCC3', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, background: '#FFFAF0', outline: 'none', boxSizing: 'border-box' }}
-      onFocus={e => { e.currentTarget.style.borderColor = '#E5A02B'; }}
-      onBlur={e => { e.currentTarget.style.borderColor = '#E9DCC3'; }}
-    />
-  );
 
   return (
     <div style={{ animation: 'fadeIn 0.3s ease' }}>
@@ -212,17 +213,17 @@ const CustomersPage: React.FC = () => {
         footer={<><Button variant="secondary" onClick={() => setEditModal(false)}>Cancel</Button><Button variant="primary" onClick={handleSave}>{editing ? 'Save Changes' : 'Add Customer'}</Button></>}
       >
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-          <div style={{ gridColumn: '1/-1' }}><F label="Full Name *"><I value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} placeholder="e.g. Rajesh Kumar" /></F></div>
-          <F label="Phone *"><I value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} placeholder="10-digit mobile" /></F>
-          <F label="Email"><I value={form.email || ''} onChange={v => setForm(f => ({ ...f, email: v }))} /></F>
-          <F label="City"><I value={form.city} onChange={v => setForm(f => ({ ...f, city: v }))} /></F>
-          <F label="Customer Segment">
+          <div style={{ gridColumn: '1/-1' }}><CField label="Full Name *"><CInput value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} placeholder="e.g. Rajesh Kumar" /></CField></div>
+          <CField label="Phone *"><CInput value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} placeholder="10-digit mobile" /></CField>
+          <CField label="Email"><CInput value={form.email || ''} onChange={v => setForm(f => ({ ...f, email: v }))} /></CField>
+          <CField label="City"><CInput value={form.city} onChange={v => setForm(f => ({ ...f, city: v }))} /></CField>
+          <CField label="Customer Segment">
             <select value={form.segment} onChange={e => setForm(f => ({ ...f, segment: e.target.value as Customer['segment'] }))}
-              style={{ width: '100%', padding: '8px 11px', border: '1px solid #E9DCC3', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, background: '#FFFAF0', outline: 'none' }}>
+              style={{ width: '100%', padding: '8px 11px', border: '1px solid #E2DDD4', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, background: '#F8F6F1', outline: 'none' }}>
               {(Object.keys(SEGMENT_CFG) as Customer['segment'][]).map(s => <option key={s} value={s}>{SEGMENT_CFG[s].label}</option>)}
             </select>
-          </F>
-          <div style={{ gridColumn: '1/-1' }}><F label="Address"><I value={form.address || ''} onChange={v => setForm(f => ({ ...f, address: v }))} /></F></div>
+          </CField>
+          <div style={{ gridColumn: '1/-1' }}><CField label="Address"><CInput value={form.address || ''} onChange={v => setForm(f => ({ ...f, address: v }))} /></CField></div>
         </div>
       </Modal>
 

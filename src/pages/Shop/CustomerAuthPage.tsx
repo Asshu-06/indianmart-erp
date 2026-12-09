@@ -6,6 +6,37 @@ import { showToast } from '../../components/common/Toast';
 
 const D = { page: '#0F2022', surface: '#1D3538', border: '#233A3D', hover: '#243E42', text: '#F5F0E8', body: '#D6CFC4', muted: '#8A9EA0', accent: '#E5A02B', accentDeep: '#C98219' };
 
+// Stable form helpers — outside component to prevent remount on each keystroke
+const FieldWrap = ({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) => (
+  <div>
+    <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12.5, fontWeight: 600, color: D.body, display: 'block', marginBottom: 5 }}>{label}</label>
+    {children}
+    {error && <div style={{ fontFamily: "'Poppins', sans-serif", fontSize: 11.5, color: '#f87171', marginTop: 4 }}>{error}</div>}
+  </div>
+);
+
+interface InputFieldProps {
+  icon: React.ReactNode;
+  type?: string;
+  placeholder?: string;
+  value: string;
+  onChange: (v: string) => void;
+  name: string;
+  errors: Record<string, string>;
+  rightEl?: React.ReactNode;
+}
+const InputField: React.FC<InputFieldProps> = ({ icon, type = 'text', placeholder, value, onChange, name, errors, rightEl }) => (
+  <div style={{ position: 'relative' }}>
+    <span style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: D.muted, display: 'flex' }}>{icon}</span>
+    <input type={type} placeholder={placeholder} value={value} onChange={e => onChange(e.target.value)}
+      style={{ width: '100%', padding: `10px ${rightEl ? '40px' : '12px'} 10px 36px`, border: `1.5px solid ${errors[name] ? '#f87171' : D.border}`, borderRadius: 9, fontFamily: "'Poppins', sans-serif", fontSize: 13.5, color: D.text, background: D.hover, outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.15s' }}
+      onFocus={e => { e.currentTarget.style.borderColor = D.accent; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229,160,43,0.15)'; }}
+      onBlur={e => { e.currentTarget.style.borderColor = errors[name] ? '#f87171' : D.border; e.currentTarget.style.boxShadow = 'none'; }}
+    />
+    {rightEl && <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)' }}>{rightEl}</span>}
+  </div>
+);
+
 type Mode = 'login' | 'register';
 
 const CustomerAuthPage: React.FC = () => {
@@ -53,26 +84,6 @@ const CustomerAuthPage: React.FC = () => {
     } finally { setLoading(false); }
   };
 
-  const FieldWrap = ({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) => (
-    <div>
-      <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12.5, fontWeight: 600, color: D.body, display: 'block', marginBottom: 5 }}>{label}</label>
-      {children}
-      {error && <div style={{ fontFamily: "'Poppins', sans-serif", fontSize: 11.5, color: '#f87171', marginTop: 4 }}>{error}</div>}
-    </div>
-  );
-
-  const InputField = ({ icon, type = 'text', placeholder, value, onChange, name, rightEl }: any) => (
-    <div style={{ position: 'relative' }}>
-      <span style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', color: D.muted, display: 'flex' }}>{icon}</span>
-      <input type={type} placeholder={placeholder} value={value} onChange={(e: React.ChangeEvent<HTMLInputElement>) => onChange(e.target.value)}
-        style={{ width: '100%', padding: `10px ${rightEl ? '40px' : '12px'} 10px 36px`, border: `1.5px solid ${errors[name] ? '#f87171' : D.border}`, borderRadius: 9, fontFamily: "'Poppins', sans-serif", fontSize: 13.5, color: D.text, background: D.hover, outline: 'none', boxSizing: 'border-box', transition: 'border-color 0.15s' }}
-        onFocus={e => { e.currentTarget.style.borderColor = D.accent; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229,160,43,0.15)'; }}
-        onBlur={e => { e.currentTarget.style.borderColor = errors[name] ? '#f87171' : D.border; e.currentTarget.style.boxShadow = 'none'; }}
-      />
-      {rightEl && <span style={{ position: 'absolute', right: 10, top: '50%', transform: 'translateY(-50%)' }}>{rightEl}</span>}
-    </div>
-  );
-
   return (
     <div style={{ background: D.page, minHeight: 'calc(100vh - 115px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px 20px' }}>
       <div style={{ width: '100%', maxWidth: 440 }}>
@@ -101,25 +112,25 @@ const CustomerAuthPage: React.FC = () => {
           <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             {mode === 'register' && (
               <FieldWrap label="Full Name" error={errors.name}>
-                <InputField icon={<User size={15} />} placeholder="e.g. Priya Sharma" value={form.name} onChange={(v: string) => setForm(f => ({ ...f, name: v }))} name="name" />
+                <InputField icon={<User size={15} />} placeholder="e.g. Priya Sharma" value={form.name} onChange={(v: string) => setForm(f => ({ ...f, name: v }))} name="name" errors={errors} />
               </FieldWrap>
             )}
             <FieldWrap label="Email Address" error={errors.email}>
-              <InputField icon={<Mail size={15} />} type="email" placeholder="your@email.com" value={form.email} onChange={(v: string) => setForm(f => ({ ...f, email: v }))} name="email" />
+              <InputField icon={<Mail size={15} />} type="email" placeholder="your@email.com" value={form.email} onChange={(v: string) => setForm(f => ({ ...f, email: v }))} name="email" errors={errors} />
             </FieldWrap>
             {mode === 'register' && (
               <FieldWrap label="Mobile Number" error={errors.phone}>
-                <InputField icon={<Phone size={15} />} placeholder="10-digit mobile number" value={form.phone} onChange={(v: string) => setForm(f => ({ ...f, phone: v }))} name="phone" />
+                <InputField icon={<Phone size={15} />} placeholder="10-digit mobile number" value={form.phone} onChange={(v: string) => setForm(f => ({ ...f, phone: v }))} name="phone" errors={errors} />
               </FieldWrap>
             )}
             <FieldWrap label="Password" error={errors.password}>
-              <InputField icon={<Lock size={15} />} type={showPass ? 'text' : 'password'} placeholder={mode === 'register' ? 'Min. 6 characters' : 'Enter your password'} value={form.password} onChange={(v: string) => setForm(f => ({ ...f, password: v }))} name="password"
+              <InputField icon={<Lock size={15} />} type={showPass ? 'text' : 'password'} placeholder={mode === 'register' ? 'Min. 6 characters' : 'Enter your password'} value={form.password} onChange={(v: string) => setForm(f => ({ ...f, password: v }))} name="password" errors={errors}
                 rightEl={<button type="button" onClick={() => setShowPass(p => !p)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: D.muted, display: 'flex' }}>{showPass ? <EyeOff size={16} /> : <Eye size={16} />}</button>}
               />
             </FieldWrap>
             {mode === 'register' && (
               <FieldWrap label="Confirm Password" error={errors.confirm}>
-                <InputField icon={<Lock size={15} />} type="password" placeholder="Re-enter password" value={form.confirm} onChange={(v: string) => setForm(f => ({ ...f, confirm: v }))} name="confirm" />
+                <InputField icon={<Lock size={15} />} type="password" placeholder="Re-enter password" value={form.confirm} onChange={(v: string) => setForm(f => ({ ...f, confirm: v }))} name="confirm" errors={errors} />
               </FieldWrap>
             )}
             {mode === 'login' && (

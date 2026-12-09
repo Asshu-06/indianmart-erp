@@ -19,6 +19,31 @@ const emptyProduct: Omit<Product, 'id' | 'createdAt' | 'updatedAt'> = {
 const UNITS = ['pcs', 'kg', 'g', 'ltr', 'ml', 'dozen', 'box', 'bag', 'case'];
 const GST_RATES = [0, 5, 12, 18, 28];
 
+// ── Stable form helpers (defined outside component to prevent remount on every render) ──
+
+const PField = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div>
+    <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, fontWeight: 600, color: '#513B28', display: 'block', marginBottom: 5 }}>{label}</label>
+    {children}
+  </div>
+);
+
+const PInput = ({ value, onChange, type = 'text', placeholder = '' }: { value: string | number; onChange: (v: string) => void; type?: string; placeholder?: string }) => (
+  <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+    style={{ width: '100%', padding: '8px 11px', border: '1px solid #E2DDD4', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#F8F6F1', outline: 'none', boxSizing: 'border-box' }}
+    onFocus={e => { e.currentTarget.style.borderColor = '#E5A02B'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229,160,43,0.12)'; }}
+    onBlur={e => { e.currentTarget.style.borderColor = '#E2DDD4'; e.currentTarget.style.boxShadow = 'none'; }}
+  />
+);
+
+const PSelect = ({ value, onChange, options }: { value: string | number; onChange: (v: string) => void; options: { value: string | number; label: string }[] }) => (
+  <select value={value} onChange={e => onChange(e.target.value)}
+    style={{ width: '100%', padding: '8px 11px', border: '1px solid #E2DDD4', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#F8F6F1', outline: 'none', boxSizing: 'border-box' }}
+  >
+    {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+  </select>
+);
+
 const TH = ({ children, right }: { children: React.ReactNode; right?: boolean }) => (
   <th style={{ padding: '10px 14px', fontFamily: "'Poppins', sans-serif", fontSize: 11.5, fontWeight: 600, color: '#78845A', textTransform: 'uppercase', letterSpacing: '0.05em', textAlign: right ? 'right' : 'left', whiteSpace: 'nowrap', background: '#FFFAF0', borderBottom: '1px solid #E9DCC3' }}>
     {children}
@@ -98,29 +123,6 @@ const ProductsPage: React.FC = () => {
   };
 
   const profit = (p: Product) => (((p.sellingPrice - p.purchasePrice) / p.purchasePrice) * 100).toFixed(1);
-
-  const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div>
-      <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, fontWeight: 600, color: '#513B28', display: 'block', marginBottom: 5 }}>{label}</label>
-      {children}
-    </div>
-  );
-
-  const Input = ({ value, onChange, type = 'text', placeholder = '' }: { value: string | number; onChange: (v: string) => void; type?: string; placeholder?: string }) => (
-    <input type={type} value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      style={{ width: '100%', padding: '8px 11px', border: '1px solid #E9DCC3', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#FFFAF0', outline: 'none', boxSizing: 'border-box' }}
-      onFocus={e => { e.currentTarget.style.borderColor = '#E5A02B'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229,160,43,0.12)'; }}
-      onBlur={e => { e.currentTarget.style.borderColor = '#E9DCC3'; e.currentTarget.style.boxShadow = 'none'; }}
-    />
-  );
-
-  const Select = ({ value, onChange, options }: { value: string | number; onChange: (v: string) => void; options: { value: string | number; label: string }[] }) => (
-    <select value={value} onChange={e => onChange(e.target.value)}
-      style={{ width: '100%', padding: '8px 11px', border: '1px solid #E9DCC3', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#FFFAF0', outline: 'none', boxSizing: 'border-box' }}
-    >
-      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-    </select>
-  );
 
   return (
     <div style={{ animation: 'fadeIn 0.3s ease' }}>
@@ -294,39 +296,39 @@ const ProductsPage: React.FC = () => {
         }
       >
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
-          <Field label="Product Name *"><Input value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} placeholder="e.g. Basmati Rice Premium" /></Field>
-          <Field label="SKU *"><Input value={form.sku} onChange={v => setForm(f => ({ ...f, sku: v }))} placeholder="e.g. SKU-RICE-001" /></Field>
-          <Field label="Category">
-            <Select value={form.categoryId} onChange={v => { const cat = categories.find(c => c.id === v); setForm(f => ({ ...f, categoryId: v, category: cat?.name || '' })); }}
+          <PField label="Product Name *"><PInput value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} placeholder="e.g. Basmati Rice Premium" /></PField>
+          <PField label="SKU *"><PInput value={form.sku} onChange={v => setForm(f => ({ ...f, sku: v }))} placeholder="e.g. SKU-RICE-001" /></PField>
+          <PField label="Category">
+            <PSelect value={form.categoryId} onChange={v => { const cat = categories.find(c => c.id === v); setForm(f => ({ ...f, categoryId: v, category: cat?.name || '' })); }}
               options={[{ value: '', label: 'Select Category' }, ...categories.map(c => ({ value: c.id, label: c.name }))]} />
-          </Field>
-          <Field label="Brand"><Input value={form.brand} onChange={v => setForm(f => ({ ...f, brand: v }))} placeholder="e.g. India Gate" /></Field>
-          <Field label="Purchase Price (₹)"><Input type="number" value={form.purchasePrice} onChange={v => setForm(f => ({ ...f, purchasePrice: parseFloat(v) || 0 }))} /></Field>
-          <Field label="Selling Price (₹)"><Input type="number" value={form.sellingPrice} onChange={v => setForm(f => ({ ...f, sellingPrice: parseFloat(v) || 0 }))} /></Field>
-          <Field label="GST %">
-            <Select value={form.gstPercent} onChange={v => setForm(f => ({ ...f, gstPercent: parseInt(v) }))}
+          </PField>
+          <PField label="Brand"><PInput value={form.brand} onChange={v => setForm(f => ({ ...f, brand: v }))} placeholder="e.g. India Gate" /></PField>
+          <PField label="Purchase Price (₹)"><PInput type="number" value={form.purchasePrice} onChange={v => setForm(f => ({ ...f, purchasePrice: parseFloat(v) || 0 }))} /></PField>
+          <PField label="Selling Price (₹)"><PInput type="number" value={form.sellingPrice} onChange={v => setForm(f => ({ ...f, sellingPrice: parseFloat(v) || 0 }))} /></PField>
+          <PField label="GST %">
+            <PSelect value={form.gstPercent} onChange={v => setForm(f => ({ ...f, gstPercent: parseInt(v) }))}
               options={GST_RATES.map(r => ({ value: r, label: `${r}%` }))} />
-          </Field>
-          <Field label="Unit">
-            <Select value={form.unit} onChange={v => setForm(f => ({ ...f, unit: v }))}
+          </PField>
+          <PField label="Unit">
+            <PSelect value={form.unit} onChange={v => setForm(f => ({ ...f, unit: v }))}
               options={UNITS.map(u => ({ value: u, label: u }))} />
-          </Field>
-          <Field label="Stock Quantity"><Input type="number" value={form.quantity} onChange={v => setForm(f => ({ ...f, quantity: parseInt(v) || 0 }))} /></Field>
-          <Field label="Min Stock Level"><Input type="number" value={form.minStockLevel} onChange={v => setForm(f => ({ ...f, minStockLevel: parseInt(v) || 0 }))} /></Field>
-          <Field label="Batch Number"><Input value={form.batchNumber || ''} onChange={v => setForm(f => ({ ...f, batchNumber: v }))} placeholder="e.g. BTH-2024-001" /></Field>
-          <Field label="Manufacturing Date"><Input type="date" value={form.manufacturingDate || ''} onChange={v => setForm(f => ({ ...f, manufacturingDate: v }))} /></Field>
+          </PField>
+          <PField label="Stock Quantity"><PInput type="number" value={form.quantity} onChange={v => setForm(f => ({ ...f, quantity: parseInt(v) || 0 }))} /></PField>
+          <PField label="Min Stock Level"><PInput type="number" value={form.minStockLevel} onChange={v => setForm(f => ({ ...f, minStockLevel: parseInt(v) || 0 }))} /></PField>
+          <PField label="Batch Number"><PInput value={form.batchNumber || ''} onChange={v => setForm(f => ({ ...f, batchNumber: v }))} placeholder="e.g. BTH-2024-001" /></PField>
+          <PField label="Manufacturing Date"><PInput type="date" value={form.manufacturingDate || ''} onChange={v => setForm(f => ({ ...f, manufacturingDate: v }))} /></PField>
           <div style={{ gridColumn: '1/-1' }}>
-            <Field label="Expiry Date"><Input type="date" value={form.expiryDate || ''} onChange={v => setForm(f => ({ ...f, expiryDate: v }))} /></Field>
+            <PField label="Expiry Date"><PInput type="date" value={form.expiryDate || ''} onChange={v => setForm(f => ({ ...f, expiryDate: v }))} /></PField>
           </div>
           <div style={{ gridColumn: '1/-1' }}>
-            <Field label="Description">
+            <PField label="Description">
               <textarea value={form.description} onChange={e => setForm(f => ({ ...f, description: e.target.value }))}
                 placeholder="Brief product description…" rows={2}
-                style={{ width: '100%', padding: '8px 11px', border: '1px solid #E9DCC3', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#FFFAF0', outline: 'none', resize: 'vertical', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '8px 11px', border: '1px solid #E2DDD4', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#F8F6F1', outline: 'none', resize: 'vertical', boxSizing: 'border-box' }}
                 onFocus={e => { e.currentTarget.style.borderColor = '#E5A02B'; }}
-                onBlur={e => { e.currentTarget.style.borderColor = '#E9DCC3'; }}
+                onBlur={e => { e.currentTarget.style.borderColor = '#E2DDD4'; }}
               />
-            </Field>
+            </PField>
           </div>
           {form.purchasePrice > 0 && form.sellingPrice > 0 && (
             <div style={{ gridColumn: '1/-1', background: '#e9f0da', borderRadius: 8, padding: '10px 14px', display: 'flex', gap: 24 }}>

@@ -14,6 +14,21 @@ const emptySupplier: Omit<Supplier, 'id' | 'createdAt' | 'totalPurchaseValue' | 
   name: '', contactPerson: '', phone: '', email: '', address: '', city: '', state: '', gstin: '',
 };
 
+// Stable form helpers — defined outside component
+const SField = ({ label, children }: { label: string; children: React.ReactNode }) => (
+  <div>
+    <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, fontWeight: 600, color: '#513B28', display: 'block', marginBottom: 5 }}>{label}</label>
+    {children}
+  </div>
+);
+const SInput = ({ value, onChange, placeholder = '' }: { value: string; onChange: (v: string) => void; placeholder?: string }) => (
+  <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+    style={{ width: '100%', padding: '8px 11px', border: '1px solid #E2DDD4', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, color: '#302A24', background: '#F8F6F1', outline: 'none', boxSizing: 'border-box' }}
+    onFocus={e => { e.currentTarget.style.borderColor = '#E5A02B'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(229,160,43,0.12)'; }}
+    onBlur={e => { e.currentTarget.style.borderColor = '#E2DDD4'; e.currentTarget.style.boxShadow = 'none'; }}
+  />
+);
+
 const SuppliersPage: React.FC = () => {
   const [suppliers, setSuppliers] = useState<Supplier[]>(initialSuppliers);
   const [search, setSearch] = useState('');
@@ -46,20 +61,6 @@ const SuppliersPage: React.FC = () => {
   };
 
   const supplierPOs = (id: string) => purchases.filter(p => p.supplierId === id);
-
-  const F = ({ label, children }: { label: string; children: React.ReactNode }) => (
-    <div>
-      <label style={{ fontFamily: "'Poppins', sans-serif", fontSize: 12, fontWeight: 600, color: '#513B28', display: 'block', marginBottom: 5 }}>{label}</label>
-      {children}
-    </div>
-  );
-  const I = ({ value, onChange, placeholder = '' }: { value: string; onChange: (v: string) => void; placeholder?: string }) => (
-    <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
-      style={{ width: '100%', padding: '8px 11px', border: '1px solid #E9DCC3', borderRadius: 8, fontFamily: "'Poppins', sans-serif", fontSize: 13, background: '#FFFAF0', outline: 'none', boxSizing: 'border-box' }}
-      onFocus={e => { e.currentTarget.style.borderColor = '#E5A02B'; }}
-      onBlur={e => { e.currentTarget.style.borderColor = '#E9DCC3'; }}
-    />
-  );
 
   return (
     <div style={{ animation: 'fadeIn 0.3s ease' }}>
@@ -190,14 +191,14 @@ const SuppliersPage: React.FC = () => {
         footer={<><Button variant="secondary" onClick={() => setEditModal(false)}>Cancel</Button><Button variant="primary" onClick={handleSave}>{editing ? 'Save Changes' : 'Add Supplier'}</Button></>}
       >
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-          <div style={{ gridColumn: '1/-1' }}><F label="Company Name *"><I value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} placeholder="e.g. Agro Fresh Traders" /></F></div>
-          <F label="Contact Person"><I value={form.contactPerson} onChange={v => setForm(f => ({ ...f, contactPerson: v }))} /></F>
-          <F label="Phone *"><I value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} placeholder="10-digit mobile" /></F>
-          <F label="Email"><I value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} /></F>
-          <F label="GSTIN"><I value={form.gstin || ''} onChange={v => setForm(f => ({ ...f, gstin: v }))} placeholder="27ABCDE1234F1Z5" /></F>
-          <div style={{ gridColumn: '1/-1' }}><F label="Address"><I value={form.address} onChange={v => setForm(f => ({ ...f, address: v }))} /></F></div>
-          <F label="City"><I value={form.city} onChange={v => setForm(f => ({ ...f, city: v }))} /></F>
-          <F label="State"><I value={form.state} onChange={v => setForm(f => ({ ...f, state: v }))} /></F>
+          <div style={{ gridColumn: '1/-1' }}><SField label="Company Name *"><SInput value={form.name} onChange={v => setForm(f => ({ ...f, name: v }))} placeholder="e.g. Agro Fresh Traders" /></SField></div>
+          <SField label="Contact Person"><SInput value={form.contactPerson} onChange={v => setForm(f => ({ ...f, contactPerson: v }))} /></SField>
+          <SField label="Phone *"><SInput value={form.phone} onChange={v => setForm(f => ({ ...f, phone: v }))} placeholder="10-digit mobile" /></SField>
+          <SField label="Email"><SInput value={form.email} onChange={v => setForm(f => ({ ...f, email: v }))} /></SField>
+          <SField label="GSTIN"><SInput value={form.gstin || ''} onChange={v => setForm(f => ({ ...f, gstin: v }))} placeholder="27ABCDE1234F1Z5" /></SField>
+          <div style={{ gridColumn: '1/-1' }}><SField label="Address"><SInput value={form.address} onChange={v => setForm(f => ({ ...f, address: v }))} /></SField></div>
+          <SField label="City"><SInput value={form.city} onChange={v => setForm(f => ({ ...f, city: v }))} /></SField>
+          <SField label="State"><SInput value={form.state} onChange={v => setForm(f => ({ ...f, state: v }))} /></SField>
         </div>
       </Modal>
 
